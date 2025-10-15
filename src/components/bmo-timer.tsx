@@ -38,26 +38,52 @@ const BmoFace = () => (
 );
 
 const formatReleaseDate = (dateString: string) => {
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return "Loading...";
+  const [date, setDate] = useState("Loading...");
   
-  const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
-  return date.toLocaleDateString('en-US', options).replace(',', '');
+  useEffect(() => {
+    const d = new Date(dateString);
+    if (!isNaN(d.getTime())) {
+      const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+      setDate(d.toLocaleDateString('en-US', options).replace(',', ''));
+    }
+  }, [dateString]);
+  
+  return date;
 }
 
 export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
+    // Set initial time left on mount (client-side only)
     setTimeLeft(calculateTimeLeft(releaseDate));
 
     const timer = setInterval(() => {
-      const newTimeLeft = calculateTimeLeft(releaseDate);
-      setTimeLeft(newTimeLeft);
+      setTimeLeft(prevTimeLeft => {
+        if (!prevTimeLeft) return calculateTimeLeft(releaseDate);
+        if (prevTimeLeft.days === 0 && prevTimeLeft.hours === 0 && prevTimeLeft.minutes === 0 && prevTimeLeft.seconds === 0) {
+          clearInterval(timer);
+          return prevTimeLeft;
+        }
+        
+        let { days, hours, minutes, seconds } = prevTimeLeft;
 
-      if (newTimeLeft && newTimeLeft.days === 0 && newTimeLeft.hours === 0 && newTimeLeft.minutes === 0 && newTimeLeft.seconds === 0) {
-        clearInterval(timer);
-      }
+        seconds--;
+        if (seconds < 0) {
+          seconds = 59;
+          minutes--;
+        }
+        if (minutes < 0) {
+          minutes = 59;
+          hours--;
+        }
+        if (hours < 0) {
+          hours = 23;
+          days--;
+        }
+
+        return { days, hours, minutes, seconds };
+      });
     }, 1000);
 
     return () => clearInterval(timer);
