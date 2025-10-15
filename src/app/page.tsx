@@ -43,7 +43,6 @@ export default function Home() {
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isMuted, setIsMuted] = useState(true);
-  const [hasInteracted, setHasInteracted] = useState(false);
   
   useEffect(() => {
     // Shuffle tracks and artists on initial client-side render
@@ -100,9 +99,6 @@ export default function Home() {
   
   const handleUserInteraction = () => {
     stopAutoScroll();
-    if (!hasInteracted) {
-      setHasInteracted(true);
-    }
     interactionTimeoutRef.current = setTimeout(startAutoScroll, 10000); // Restart after 10s of inactivity
   };
 
@@ -189,15 +185,12 @@ export default function Home() {
   
   const toggleMute = () => {
     setIsMuted(prev => !prev);
-    if (!hasInteracted) {
-      setHasInteracted(true);
-    }
   };
 
   return (
     <>
       <audio ref={audioRef} loop>
-        <source src="https://file.kiwi/a27e56d9-60d3-4d44-b95a-0e72351d6a17/b48a106a2f1b40a3.webm" type="audio/webm" />
+        <source src="https://cdn1.suno.ai/1ee2a8de-1e18-47c5-bd5f-2c7933a9b331.webm" type="audio/webm" />
         Your browser does not support the audio element.
       </audio>
 
