@@ -1,0 +1,16 @@
+
+{
+  "tracks": [
+    { "id": "track1", "seed": "101", "width": 500, "height": 500, "hint": "colorful abstract" },
+    { "id": "track2", "seed": "102", "width": 500, "height": 500, "hint": "pink yellow" },
+    { "id": "track3", "seed": "103", "width": 500, "height": 500, "hint": "blue purple" },
+    { "id": "track4", "seed": "104", "width": 500, "height": 500, "hint": "green nature" },
+    { "id": "track5", "seed": "105", "width": 500, "height": 500, "hint": "orange sunset" }
+  ],
+  "artists": [
+    { "id": "artist1", "seed": "201", "width": 500, "height": 500, "hint": "woman singing" },
+    { "id": "artist2", "seed": "202", "width": 500, "height": 500, "hint": "man guitar" },
+    { "id": "artist3", "seed": "203", "width": 500, "height": 500, "hint": "space princess" },
+    { "id": "artist4", "seed": "204", "width": 500, "height": 500, "hint": "ice king" }
+  ]
+}
