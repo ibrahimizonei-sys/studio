@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import type { Track } from "@/app/lib/types";
+import { useState, useRef, useEffect, useMemo } from "react";
+import type { Track, Artist } from "@/app/lib/types";
 import { RELEASE_DATE } from "@/app/lib/data";
 import Image from "next/image";
-import { tracks } from "@/app/lib/data";
+import { tracks, artists } from "@/app/lib/data";
 
 import { ReleaseSection } from "@/components/release-section";
 import { TracksSection } from "@/components/tracks-section";
@@ -14,6 +14,7 @@ import { BmoTimer } from "@/components/bmo-timer";
 export default function Home() {
   const [activeSection, setActiveSection] = useState("release");
   const [activeTrack, setActiveTrack] = useState<Track | null>(tracks[0] || null);
+  const [activeArtist, setActiveArtist] = useState<Artist | null>(artists[0] || null);
 
   const mainContainerRef = useRef<HTMLElement>(null);
   const releaseRef = useRef<HTMLDivElement>(null);
@@ -59,15 +60,28 @@ export default function Home() {
     }
   };
   
+  const backgroundSource = useMemo(() => {
+    switch (activeSection) {
+      case 'tracks':
+        return activeTrack?.artwork;
+      case 'artists':
+        return activeArtist?.photo;
+      case 'release':
+      default:
+        return tracks[0]?.artwork;
+    }
+  }, [activeSection, activeTrack, activeArtist]);
+  
   return (
     <>
        <div className="fixed inset-0 -z-20 transition-all duration-1000">
-        {activeTrack && (
+        {backgroundSource && (
           <Image
-            src={activeTrack.artwork}
-            alt="Blured background"
+            key={backgroundSource} // Add key to force re-render on change
+            src={backgroundSource}
+            alt="Blurred background"
             fill
-            className="object-cover transition-all duration-1000"
+            className="object-cover transition-all duration-1000 animate-card-in"
             style={{
               filter: 'blur(30px) brightness(0.6)',
               transform: 'scale(1.1)'
