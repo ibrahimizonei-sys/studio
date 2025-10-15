@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import type { Track, Artist } from "@/app/lib/types";
 import { RELEASE_DATE } from "@/app/lib/data";
 import Image from "next/image";
@@ -32,6 +32,7 @@ export default function Home() {
   
   const [activeTrack, setActiveTrack] = useState<Track | null>(null);
   const [activeArtist, setActiveArtist] = useState<Artist | null>(null);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const mainContainerRef = useRef<HTMLElement>(null);
   const releaseRef = useRef<HTMLDivElement>(null);
@@ -65,7 +66,7 @@ export default function Home() {
     { id: "artists", ref: artistsRef },
   ];
 
-  const stopAutoScroll = () => {
+  const stopAutoScroll = useCallback(() => {
     if (autoScrollIntervalRef.current) {
       clearInterval(autoScrollIntervalRef.current);
       autoScrollIntervalRef.current = null;
@@ -73,9 +74,9 @@ export default function Home() {
     if (interactionTimeoutRef.current) {
       clearTimeout(interactionTimeoutRef.current);
     }
-  };
+  }, []);
 
-  const startAutoScroll = () => {
+  const startAutoScroll = useCallback(() => {
     stopAutoScroll(); // Ensure no multiple intervals
     const container = mainContainerRef.current;
     if (!container) return;
@@ -95,12 +96,17 @@ export default function Home() {
         behavior: 'smooth'
       });
     }, 5000); // Scroll every 5 seconds
-  };
+  }, [mainContainerRef, stopAutoScroll]);
   
-  const handleUserInteraction = () => {
+  const handleUserInteraction = useCallback(() => {
     stopAutoScroll();
     interactionTimeoutRef.current = setTimeout(startAutoScroll, 10000); // Restart after 10s of inactivity
-  };
+
+    if (!hasInteracted) {
+      setIsMuted(false);
+      setHasInteracted(true);
+    }
+  }, [stopAutoScroll, startAutoScroll, hasInteracted]);
 
 
   useEffect(() => {
@@ -143,7 +149,7 @@ export default function Home() {
         }
       });
     };
-  }, [shuffledArtists]);
+  }, [shuffledArtists, handleUserInteraction, startAutoScroll, stopAutoScroll]);
 
   // Handle audio playback
   useEffect(() => {
@@ -181,10 +187,13 @@ export default function Home() {
         // Default to the first track's artwork for the release section
         return initialTracks[0]?.artwork;
     }
-  }, [activeSection, activeTrack, activeArtist, initialTracks]);
+  }, [activeSection, activeTrack, activeArtist]);
   
   const toggleMute = () => {
     setIsMuted(prev => !prev);
+    if (!hasInteracted) {
+      setHasInteracted(true);
+    }
   };
 
   return (
