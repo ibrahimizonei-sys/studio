@@ -47,6 +47,7 @@ export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
+    // Ensure this only runs client-side
     setTimeLeft(calculateTimeLeft(releaseDate));
 
     const timer = setInterval(() => {
@@ -56,44 +57,52 @@ export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
     return () => clearInterval(timer);
   }, [releaseDate]);
 
-  const formattedReleaseDate = format(new Date(releaseDate), "dd MMM yyyy");
+  const targetDate = new Date(releaseDate);
+
+  // Check if date is valid before formatting
+  const formattedReleaseDate = !isNaN(targetDate.getTime()) 
+    ? format(targetDate, "dd MMM yyyy") 
+    : "Loading...";
+
   const pad = (num: number) => num.toString().padStart(2, '0');
+  
   const timerComponents = timeLeft ? [
     { label: 'days', value: pad(timeLeft.days) },
     { label: 'hrs', value: pad(timeLeft.hours) },
     { label: 'min', value: pad(timeLeft.minutes) },
     { label: 'sec', value: pad(timeLeft.seconds) },
-  ] : [];
+  ] : Array(4).fill({ label: '...', value: '00' });
+
 
   if (variant === 'hero') {
     return (
-      <div className="relative w-[300px] h-[450px] md:w-[350px] md:h-[525px] bg-accent/80 rounded-3xl shadow-2xl p-4 flex flex-col justify-between perspective-1000 transform-style-3d border-4 border-foreground/20">
+      <div className="relative w-[350px] h-[525px] md:w-[400px] md:h-[600px] bg-accent/80 rounded-3xl shadow-2xl p-6 flex flex-col justify-between perspective-1000 transform-style-3d border-4 border-foreground/20">
         <div className="absolute inset-2 bg-accent rounded-2xl" />
         
         <div className="relative z-10 text-center">
-            <h2 className="font-headline text-3xl md:text-4xl text-primary-foreground text-shadow-md">Release Date</h2>
-            <p className="font-body text-xl md:text-2xl font-bold text-primary-foreground/80 mt-1">{formattedReleaseDate}</p>
+            <h2 className="font-headline text-4xl md:text-5xl text-primary-foreground text-shadow-md">Release Date</h2>
+            <p className="font-body text-2xl md:text-3xl font-bold text-primary-foreground/80 mt-1">{formattedReleaseDate}</p>
         </div>
 
         <div className="relative z-10 flex-grow flex items-center justify-center">
           <BmoFace />
         </div>
 
-        <div className="relative z-10 grid grid-cols-2 gap-3 text-center">
-          {timerComponents.map(({ label, value }) => (
-            <div key={label} className="bg-primary/20 rounded-lg p-2 backdrop-blur-sm">
-              <div className="text-4xl md:text-5xl font-mono font-bold text-primary-foreground text-shadow-lg">{value}</div>
-              <div className="text-xs uppercase tracking-widest text-primary-foreground/70">{label}</div>
+        <div className="relative z-10 grid grid-cols-2 gap-4 text-center">
+          {timerComponents.map(({ label, value }, index) => (
+            <div key={index} className="bg-primary/20 rounded-lg p-3 backdrop-blur-sm">
+              <div className="text-5xl md:text-6xl font-mono font-bold text-primary-foreground text-shadow-lg">{value}</div>
+              <div className="text-sm uppercase tracking-widest text-primary-foreground/70">{label}</div>
             </div>
           ))}
         </div>
         
-        <div className="relative z-10 flex justify-between items-center mt-4">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-xl">▲</div>
-            <div className="w-16 h-6 rounded-full bg-destructive/80" />
-            <div className="flex gap-2">
-                <div className="w-6 h-6 rounded-full bg-yellow-400" />
-                <div className="w-6 h-6 rounded-full bg-blue-500" />
+        <div className="relative z-10 flex justify-between items-center mt-6">
+            <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-2xl">▲</div>
+            <div className="w-20 h-8 rounded-full bg-destructive/80" />
+            <div className="flex gap-3">
+                <div className="w-8 h-8 rounded-full bg-yellow-400" />
+                <div className="w-8 h-8 rounded-full bg-blue-500" />
             </div>
         </div>
 

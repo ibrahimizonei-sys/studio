@@ -107,4 +107,4 @@ export const artists: Artist[] = [
 ];
 
 export const AMBIENT_AUDIO_URL = "/audio/ambient-loop.mp3";
-export const RELEASE_DATE = "2025-10-17T00:00:00";
+export const RELEASE_DATE = "2024-10-17T19:30:00.000Z";

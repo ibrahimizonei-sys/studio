@@ -27,9 +27,9 @@ export function ArtistCard({ artist, index }: ArtistCardProps) {
       )}
       style={{ animationDelay: `${index * 100}ms` }}
     >
-      <Card className="overflow-hidden border-2 border-foreground/10 bg-card/80 backdrop-blur-sm shadow-lg hover:shadow-primary/20 transition-shadow duration-300">
+      <Card className="overflow-visible border-2 border-foreground/10 bg-card/80 backdrop-blur-sm shadow-lg hover:shadow-primary/20 transition-shadow duration-300 rounded-full">
         <CardContent className="p-0">
-          <div className="relative aspect-square w-full">
+          <div className="relative aspect-square w-full rounded-full overflow-hidden">
             <Image
               src={artist.photo}
               alt={artist.name}
@@ -39,11 +39,11 @@ export function ArtistCard({ artist, index }: ArtistCardProps) {
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           </div>
-          <div className="p-4">
-            <h3 className="text-lg font-headline font-semibold text-center text-foreground">{artist.name}</h3>
-          </div>
         </CardContent>
       </Card>
+      <div className="p-4 mt-2">
+        <h3 className="text-lg font-headline font-semibold text-center text-foreground">{artist.name}</h3>
+      </div>
     </div>
   );
 }

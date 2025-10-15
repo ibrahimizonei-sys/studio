@@ -6,19 +6,16 @@ import Image from "next/image";
 import { tracks, artists, RELEASE_DATE, AMBIENT_AUDIO_URL } from "@/app/lib/data";
 import type { Track, Artist } from "@/app/lib/types";
 
-import { SplashScreen } from "@/components/splash-screen";
 import { ReleaseSection } from "@/components/release-section";
 import { TracksSection } from "@/components/tracks-section";
 import { ArtistsSection } from "@/components/artists-section";
 import { BmoTimer } from "@/components/bmo-timer";
-import StretchingJake from "@/components/icons/stretching-jake";
 import { TrackDetailPopup } from "@/components/track-detail-popup";
 
 export default function Home() {
   const [isExperienceStarted, setIsExperienceStarted] = useState(false);
   const [activeSection, setActiveSection] = useState("release");
   const [activeTrackColor, setActiveTrackColor] = useState("hsl(330, 67%, 92%)");
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [selectedTrack, setSelectedTrack] = useState<Track | null>(null);
 
   const mainContainerRef = useRef<HTMLElement>(null);
@@ -33,12 +30,16 @@ export default function Home() {
     { id: "artists", ref: artistsRef },
   ];
 
-  const handleStartExperience = () => {
+  useEffect(() => {
+    // Start experience immediately
     setIsExperienceStarted(true);
     if (audioRef.current) {
-      audioRef.current.play().catch(error => console.error("Audio playback failed:", error));
+      // Small delay to allow user interaction gesture
+      setTimeout(() => {
+        audioRef.current?.play().catch(error => console.error("Audio playback failed:", error));
+      }, 100);
     }
-  };
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -67,13 +68,6 @@ export default function Home() {
     };
   }, []);
 
-  const handleScroll = (event: React.UIEvent<HTMLElement>) => {
-    const { scrollLeft, scrollWidth, clientWidth } = event.currentTarget;
-    const totalScrollableWidth = scrollWidth - clientWidth;
-    const progress = totalScrollableWidth > 0 ? (scrollLeft / totalScrollableWidth) * 100 : 0;
-    setScrollProgress(progress);
-  };
-
   const handleTrackInView = (color: string | null) => {
     if (color) {
       setActiveTrackColor(color);
@@ -91,22 +85,17 @@ export default function Home() {
         style={{ backgroundColor: activeTrackColor }}
       />
       
-      {isExperienceStarted && <StretchingJake progress={scrollProgress} />}
-
-
-      <SplashScreen isVisible={!isExperienceStarted} onStart={handleStartExperience} />
-
-      {isExperienceStarted && activeSection !== "release" && (
+      {activeSection !== "release" && (
         <BmoTimer releaseDate={RELEASE_DATE} variant="header" />
       )}
 
-      <main ref={mainContainerRef} onScroll={handleScroll}>
+      <main ref={mainContainerRef}>
         <ReleaseSection ref={releaseRef} id="release" />
         <TracksSection ref={tracksRef} id="tracks" onTrackInView={handleTrackInView} onTrackSelect={handleTrackSelect} />
         <ArtistsSection ref={artistsRef} id="artists" />
       </main>
 
-      {isExperienceStarted && <audio ref={audioRef} src={AMBIENT_AUDIO_URL} loop />}
+      <audio ref={audioRef} src={AMBIENT_AUDIO_URL} loop />
 
       <TrackDetailPopup track={selectedTrack} onOpenChange={(isOpen) => !isOpen && setSelectedTrack(null)} />
     </>
