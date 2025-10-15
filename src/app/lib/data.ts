@@ -99,4 +99,4 @@ export const artists: Artist[] = data.artist_info.map((artist, index) => ({
 }));
 
 
-export const RELEASE_DATE = "2025-10-17T22:30:00.000Z";
+export const RELEASE_DATE = "2025-10-17T20:30:00.000Z";
