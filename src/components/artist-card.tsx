@@ -21,28 +21,30 @@ export function ArtistCard({ artist, index }: ArtistCardProps) {
     <div
       ref={ref}
       className={cn(
-        'w-64 flex-shrink-0 opacity-0',
+        'w-full max-w-sm flex items-center gap-6 p-4 rounded-2xl bg-card/60 backdrop-blur-md border border-white/10 opacity-0',
         inView ? 'animate-card-in' : ''
       )}
-      style={{ animationDelay: `${index * 100}ms` }}
+      style={{ animationDelay: `${index * 150}ms` }}
     >
-      <Card className="overflow-hidden border-2 border-foreground/10 bg-card/80 backdrop-blur-sm shadow-lg hover:shadow-primary/20 transition-shadow duration-300 rounded-full w-48 h-48 mx-auto">
-        <CardContent className="p-0">
-          <div className="relative aspect-square w-full rounded-full overflow-hidden">
-            <Image
-              src={artist.photo}
-              alt={artist.name}
-              fill
-              className="object-cover"
-              data-ai-hint={artist.dataAiHint}
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            />
-          </div>
-        </CardContent>
-      </Card>
-      <div className="p-4 mt-2 text-center">
-        <h3 className="text-lg font-headline font-semibold text-foreground">{artist.name}</h3>
-        <p className="text-sm text-muted-foreground">{artist.bio}</p>
+      <div className="flex-shrink-0">
+          <Card className="overflow-hidden border-2 border-foreground/10 bg-card/80 backdrop-blur-sm shadow-lg hover:shadow-primary/20 transition-shadow duration-300 rounded-full w-24 h-24 md:w-32 md:h-32">
+            <CardContent className="p-0">
+              <div className="relative aspect-square w-full rounded-full overflow-hidden">
+                <Image
+                  src={artist.photo}
+                  alt={artist.name}
+                  fill
+                  className="object-cover"
+                  data-ai-hint={artist.dataAiHint}
+                  sizes="128px"
+                />
+              </div>
+            </CardContent>
+          </Card>
+      </div>
+      <div className="text-left">
+        <h3 className="text-xl md:text-2xl font-headline font-semibold text-foreground">{artist.name}</h3>
+        <p className="text-sm md:text-base text-muted-foreground">{artist.bio}</p>
       </div>
     </div>
   );

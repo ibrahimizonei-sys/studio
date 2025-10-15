@@ -35,6 +35,9 @@ export default function Home() {
   const tracksRef = useRef<HTMLDivElement>(null);
   const artistsRef = useRef<HTMLDivElement>(null);
 
+  const autoScrollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const interactionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
   useEffect(() => {
     // Shuffle tracks and artists on initial client-side render
     const sTracks = shuffleArray(initialTracks);
@@ -42,7 +45,6 @@ export default function Home() {
     setShuffledTracks(sTracks);
     setShuffledArtists(sArtists);
 
-    // Set initial active track and artist
     if (sTracks.length > 0) {
       setActiveTrack(sTracks[0]);
     }
@@ -57,7 +59,55 @@ export default function Home() {
     { id: "artists", ref: artistsRef },
   ];
 
+  const stopAutoScroll = () => {
+    if (autoScrollIntervalRef.current) {
+      clearInterval(autoScrollIntervalRef.current);
+      autoScrollIntervalRef.current = null;
+    }
+    if (interactionTimeoutRef.current) {
+      clearTimeout(interactionTimeoutRef.current);
+    }
+  };
+
+  const startAutoScroll = () => {
+    stopAutoScroll(); // Ensure no multiple intervals
+    const container = mainContainerRef.current;
+    if (!container) return;
+
+    autoScrollIntervalRef.current = setInterval(() => {
+      const { scrollLeft, scrollWidth, clientWidth } = container;
+      const sectionWidth = clientWidth;
+      
+      let nextScrollLeft = Math.floor(scrollLeft / sectionWidth) * sectionWidth + sectionWidth;
+
+      if (nextScrollLeft >= scrollWidth) {
+        nextScrollLeft = 0; // Loop back to the beginning
+      }
+      
+      container.scrollTo({
+        left: nextScrollLeft,
+        behavior: 'smooth'
+      });
+    }, 5000); // Scroll every 5 seconds
+  };
+  
+  const handleUserInteraction = () => {
+    stopAutoScroll();
+    interactionTimeoutRef.current = setTimeout(startAutoScroll, 10000); // Restart after 10s of inactivity
+  };
+
+
   useEffect(() => {
+    const container = mainContainerRef.current;
+    
+    // Start initial scroll timer
+    interactionTimeoutRef.current = setTimeout(startAutoScroll, 5000);
+
+    window.addEventListener('wheel', handleUserInteraction);
+    window.addEventListener('touchstart', handleUserInteraction);
+    window.addEventListener('keydown', handleUserInteraction);
+    
+    // Intersection Observer for section background
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -76,6 +126,10 @@ export default function Home() {
     });
 
     return () => {
+      stopAutoScroll();
+      window.removeEventListener('wheel', handleUserInteraction);
+      window.removeEventListener('touchstart', handleUserInteraction);
+      window.removeEventListener('keydown', handleUserInteraction);
       sectionRefs.forEach(({ ref }) => {
         if (ref.current) {
           observer.unobserve(ref.current);
@@ -95,13 +149,12 @@ export default function Home() {
       case 'tracks':
         return activeTrack?.artwork;
       case 'artists':
-        // For artist section, we can use a generic theme image or a specific artist image
         return activeArtist?.photo ?? initialTracks[0]?.artwork;
       case 'release':
       default:
         return initialTracks[0]?.artwork;
     }
-  }, [activeSection, activeTrack, activeArtist]);
+  }, [activeSection, activeTrack, activeArtist, initialTracks]);
   
   return (
     <>
