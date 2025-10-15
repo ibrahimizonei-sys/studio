@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { MoveRight, Music4 } from 'lucide-react';
 
 interface TracksSectionProps extends React.HTMLAttributes<HTMLElement> {
-  onTrackInView: (color: string | null) => void;
+  onTrackInView: (track: Track | null) => void;
   onTrackSelect: (track: Track) => void;
 }
 
@@ -24,7 +24,7 @@ export const TracksSection = React.forwardRef<HTMLElement, TracksSectionProps>(
           if (intersectingEntry) {
             const trackId = intersectingEntry.target.getAttribute('data-track-id');
             const track = tracks.find(t => t.id.toString() === trackId);
-            onTrackInView(track ? track.dominantColor : null);
+            onTrackInView(track || null);
           }
         },
         {
@@ -52,8 +52,8 @@ export const TracksSection = React.forwardRef<HTMLElement, TracksSectionProps>(
                 <p className="text-lg text-muted-foreground mt-2">Tap a track to see the magic behind it.</p>
             </div>
             <div className="relative">
-                <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background to-transparent z-10" />
-                <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background to-transparent z-10" />
+                <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-background/80 via-background/50 to-transparent z-10" />
+                <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-background/80 via-background/50 to-transparent z-10" />
                 <div className="flex overflow-x-auto gap-6 md:gap-8 py-4 px-16 scrollbar-hide">
                     <div className="flex-shrink-0 w-24 flex flex-col items-center justify-center text-muted-foreground/50">
                         <Music4 className="w-10 h-10 mb-2" />

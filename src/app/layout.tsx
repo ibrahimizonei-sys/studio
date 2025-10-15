@@ -4,7 +4,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'OooScroll',
+  title: 'JAKE Album',
   description: 'An Adventure Time inspired pre-release album landing page.',
 };
 
