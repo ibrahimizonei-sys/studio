@@ -1,9 +1,7 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
 
 interface TimeLeft {
   days: number;
@@ -17,20 +15,16 @@ interface BmoTimerProps {
   variant: 'hero' | 'header';
 }
 
-const calculateTimeLeft = (releaseDate: string): TimeLeft => {
+const calculateTimeLeft = (releaseDate: string): TimeLeft | null => {
   const difference = +new Date(releaseDate) - +new Date();
-  let timeLeft: TimeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };
+  if (difference <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
 
-  if (difference > 0) {
-    timeLeft = {
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / 1000 / 60) % 60),
-      seconds: Math.floor((difference / 1000) % 60),
-    };
-  }
-
-  return timeLeft;
+  return {
+    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((difference / 1000 / 60) % 60),
+    seconds: Math.floor((difference / 1000) % 60),
+  };
 };
 
 const BmoFace = () => (
@@ -43,26 +37,33 @@ const BmoFace = () => (
     </div>
 );
 
+const formatReleaseDate = (dateString: string) => {
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return "Loading...";
+  
+  const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+  return date.toLocaleDateString('en-US', options).replace(',', '');
+}
+
 export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
-    // Ensure this only runs client-side
     setTimeLeft(calculateTimeLeft(releaseDate));
 
     const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft(releaseDate));
+      const newTimeLeft = calculateTimeLeft(releaseDate);
+      setTimeLeft(newTimeLeft);
+
+      if (newTimeLeft && newTimeLeft.days === 0 && newTimeLeft.hours === 0 && newTimeLeft.minutes === 0 && newTimeLeft.seconds === 0) {
+        clearInterval(timer);
+      }
     }, 1000);
 
     return () => clearInterval(timer);
   }, [releaseDate]);
-
-  const targetDate = new Date(releaseDate);
-
-  // Check if date is valid before formatting
-  const formattedReleaseDate = !isNaN(targetDate.getTime()) 
-    ? format(targetDate, "dd MMM yyyy") 
-    : "Loading...";
+  
+  const formattedReleaseDate = formatReleaseDate(releaseDate);
 
   const pad = (num: number) => num.toString().padStart(2, '0');
   

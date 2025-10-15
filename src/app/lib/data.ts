@@ -1,4 +1,3 @@
-
 import type { Track, Artist } from './types';
 
 const data = {
@@ -39,7 +38,7 @@ const data = {
     {
       "track_number": 4,
       "title": "Jagger ft. 11Music",
-      "artist": "Bara´",
+      "artist": "Bara´, 11Music",
       "album": "JAKE Album",
       "duration": "1:24",
       "publisher": "The Jakeband",
@@ -70,6 +69,11 @@ const data = {
       "name": "SH A HD",
       "profile_pic_url": "https://i.postimg.cc/T3TkHhfX/IMG-20251015-133424-086.jpg",
       "bio": "Music Producer"
+    },
+    {
+        "name": "11Music",
+        "profile_pic_url": "https://picsum.photos/seed/11music/500/500",
+        "bio": "Featured Artist"
     }
   ]
 };

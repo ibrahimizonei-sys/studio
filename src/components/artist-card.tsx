@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from 'next/image';
@@ -27,7 +26,7 @@ export function ArtistCard({ artist, index }: ArtistCardProps) {
       )}
       style={{ animationDelay: `${index * 100}ms` }}
     >
-      <Card className="overflow-hidden border-2 border-foreground/10 bg-card/80 backdrop-blur-sm shadow-lg hover:shadow-primary/20 transition-shadow duration-300 rounded-full">
+      <Card className="overflow-hidden border-2 border-foreground/10 bg-card/80 backdrop-blur-sm shadow-lg hover:shadow-primary/20 transition-shadow duration-300 rounded-full w-48 h-48 mx-auto">
         <CardContent className="p-0">
           <div className="relative aspect-square w-full rounded-full overflow-hidden">
             <Image
