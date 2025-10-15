@@ -42,7 +42,7 @@ export default function Home() {
   const interactionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [hasInteracted, setHasInteracted] = useState(false);
   
   useEffect(() => {
@@ -102,8 +102,6 @@ export default function Home() {
     stopAutoScroll();
     if (!hasInteracted) {
       setHasInteracted(true);
-      // Let's not automatically unmute, let the user control it.
-      // setIsMuted(false); 
     }
     interactionTimeoutRef.current = setTimeout(startAutoScroll, 10000); // Restart after 10s of inactivity
   };
@@ -156,10 +154,12 @@ export default function Home() {
     const audio = audioRef.current;
     if (!audio) return;
     
+    audio.muted = isMuted;
+
     if (!isMuted) {
       audio.play().catch(error => {
-          console.error("Audio play failed, user may need to interact with the page first.", error);
-          // If autoplay fails, we should probably mute it so the user can unmute it themselves.
+          console.error("Audio play failed:", error);
+          // If play fails for any reason, ensure we are in a muted state.
           setIsMuted(true);
       });
     } else {
@@ -196,8 +196,7 @@ export default function Home() {
 
   return (
     <>
-      <audio ref={audioRef} loop autoPlay>
-        {/* IMPORTANT: Replace this with your actual audio file URL */}
+      <audio ref={audioRef} loop>
         <source src="https://file.kiwi/a27e56d9-60d3-4d44-b95a-0e72351d6a17/b48a106a2f1b40a3.webm" type="audio/webm" />
         Your browser does not support the audio element.
       </audio>
@@ -239,5 +238,3 @@ export default function Home() {
     </>
   );
 }
-
-    
