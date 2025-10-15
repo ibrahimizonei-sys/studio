@@ -98,5 +98,4 @@ export const artists: Artist[] = data.artist_info.map((artist, index) => ({
 }));
 
 
-export const AMBIENT_AUDIO_URL = "/audio/ambient-loop.mp3";
 export const RELEASE_DATE = "2024-10-17T19:30:00.000Z";
