@@ -78,7 +78,7 @@ const data = {
   ]
 };
 
-const dominantColors = ["#E84A9B", "#F7B538", "#44A1D7", "#52B788", "#44D7B8"];
+const dominantColors = ["#1a1a1a", "#1a1a1a", "#1a1a1a", "#1a1a1a", "#1a1a1a"];
 
 export const tracks: Track[] = data.songs.map((song, index) => ({
   id: song.track_number,
