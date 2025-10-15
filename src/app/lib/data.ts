@@ -69,11 +69,6 @@ const data = {
       "name": "SH A HD",
       "profile_pic_url": "https://i.postimg.cc/T3TkHhfX/IMG-20251015-133424-086.jpg",
       "bio": "Music Producer"
-    },
-    {
-        "name": "11Music",
-        "profile_pic_url": "https://picsum.photos/seed/11music/500/500",
-        "bio": "Featured Artist"
     }
   ]
 };
