@@ -3,17 +3,17 @@
 import { useState, useRef, useEffect } from "react";
 import type { Track } from "@/app/lib/types";
 import { RELEASE_DATE } from "@/app/lib/data";
+import Image from "next/image";
+import { tracks } from "@/app/lib/data";
 
 import { ReleaseSection } from "@/components/release-section";
 import { TracksSection } from "@/components/tracks-section";
 import { ArtistsSection } from "@/components/artists-section";
 import { BmoTimer } from "@/components/bmo-timer";
-import { TrackDetailPopup } from "@/components/track-detail-popup";
 
 export default function Home() {
   const [activeSection, setActiveSection] = useState("release");
-  const [activeTrackColor, setActiveTrackColor] = useState("hsl(330, 10%, 10%)");
-  const [selectedTrack, setSelectedTrack] = useState<Track | null>(null);
+  const [activeTrack, setActiveTrack] = useState<Track | null>(tracks[0] || null);
 
   const mainContainerRef = useRef<HTMLElement>(null);
   const releaseRef = useRef<HTMLDivElement>(null);
@@ -53,22 +53,28 @@ export default function Home() {
     };
   }, []);
 
-  const handleTrackInView = (color: string | null) => {
-    if (color) {
-      setActiveTrackColor(color);
+  const handleTrackInView = (track: Track | null) => {
+    if (track) {
+      setActiveTrack(track);
     }
-  };
-
-  const handleTrackSelect = (track: Track) => {
-    setSelectedTrack(track);
   };
   
   return (
     <>
-      <div
-        className="fixed inset-0 -z-20 transition-colors duration-1000"
-        style={{ backgroundColor: activeTrackColor }}
-      />
+       <div className="fixed inset-0 -z-20 transition-all duration-1000">
+        {activeTrack && (
+          <Image
+            src={activeTrack.artwork}
+            alt="Blured background"
+            fill
+            className="object-cover transition-all duration-1000"
+            style={{
+              filter: 'blur(30px) brightness(0.6)',
+              transform: 'scale(1.1)'
+            }}
+          />
+        )}
+      </div>
       
       {activeSection !== "release" && (
         <BmoTimer releaseDate={RELEASE_DATE} variant="header" />
@@ -76,11 +82,9 @@ export default function Home() {
 
       <main ref={mainContainerRef}>
         <ReleaseSection ref={releaseRef} id="release" />
-        <TracksSection ref={tracksRef} id="tracks" onTrackInView={handleTrackInView} onTrackSelect={handleTrackSelect} />
+        <TracksSection ref={tracksRef} id="tracks" onTrackInView={handleTrackInView} />
         <ArtistsSection ref={artistsRef} id="artists" />
       </main>
-
-      <TrackDetailPopup track={selectedTrack} onOpenChange={(isOpen) => !isOpen && setSelectedTrack(null)} />
     </>
   );
 }

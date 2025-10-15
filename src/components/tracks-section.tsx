@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useRef, useEffect } from 'react';
@@ -10,11 +9,10 @@ import { MoveRight, Music4 } from 'lucide-react';
 
 interface TracksSectionProps extends React.HTMLAttributes<HTMLElement> {
   onTrackInView: (track: Track | null) => void;
-  onTrackSelect: (track: Track) => void;
 }
 
 export const TracksSection = React.forwardRef<HTMLElement, TracksSectionProps>(
-  ({ className, onTrackInView, onTrackSelect, ...props }, ref) => {
+  ({ className, onTrackInView, ...props }, ref) => {
     const trackRefs = useRef<(HTMLDivElement | null)[]>([]);
 
     useEffect(() => {
@@ -65,7 +63,7 @@ export const TracksSection = React.forwardRef<HTMLElement, TracksSectionProps>(
                             ref={el => trackRefs.current[index] = el}
                             data-track-id={track.id}
                         >
-                            <TrackCard track={track} index={index} onSelect={onTrackSelect} />
+                            <TrackCard track={track} index={index} />
                         </div>
                     ))}
                     <div className="flex-shrink-0 w-24 flex items-center justify-center text-muted-foreground">
