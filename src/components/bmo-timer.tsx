@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -59,31 +60,7 @@ export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
     setTimeLeft(calculateTimeLeft(releaseDate));
 
     const timer = setInterval(() => {
-      setTimeLeft(prevTimeLeft => {
-        if (!prevTimeLeft) return calculateTimeLeft(releaseDate);
-        if (prevTimeLeft.days === 0 && prevTimeLeft.hours === 0 && prevTimeLeft.minutes === 0 && prevTimeLeft.seconds === 0) {
-          clearInterval(timer);
-          return prevTimeLeft;
-        }
-        
-        let { days, hours, minutes, seconds } = prevTimeLeft;
-
-        seconds--;
-        if (seconds < 0) {
-          seconds = 59;
-          minutes--;
-        }
-        if (minutes < 0) {
-          minutes = 59;
-          hours--;
-        }
-        if (hours < 0) {
-          hours = 23;
-          days--;
-        }
-
-        return { days, hours, minutes, seconds };
-      });
+      setTimeLeft(calculateTimeLeft(releaseDate));
     }, 1000);
 
     return () => clearInterval(timer);
@@ -103,12 +80,12 @@ export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
 
   if (variant === 'hero') {
     return (
-      <div className="relative w-[350px] h-[525px] md:w-[400px] md:h-[600px] bg-accent/80 rounded-3xl shadow-2xl p-6 flex flex-col justify-between perspective-1000 transform-style-3d border-4 border-foreground/20">
+      <div className="relative w-[300px] h-[450px] md:w-[320px] md:h-[480px] bg-accent/80 rounded-3xl shadow-2xl p-6 flex flex-col justify-between perspective-1000 transform-style-3d border-4 border-foreground/20">
         <div className="absolute inset-2 bg-accent rounded-2xl" />
         
         <div className="relative z-10 text-center">
-            <h2 className="font-headline text-4xl md:text-5xl text-primary-foreground text-shadow-md">Release Date</h2>
-            <p className="font-body text-2xl md:text-3xl font-bold text-primary-foreground/80 mt-1">{formattedReleaseDate}</p>
+            <h2 className="font-headline text-3xl md:text-4xl text-primary-foreground text-shadow-md">Release Date</h2>
+            <p className="font-body text-xl md:text-2xl font-bold text-primary-foreground/80 mt-1">{formattedReleaseDate}</p>
         </div>
 
         <div className="relative z-10 flex-grow flex items-center justify-center">
@@ -117,9 +94,9 @@ export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
 
         <div className="relative z-10 grid grid-cols-2 gap-4 text-center">
           {timerComponents.map(({ label, value }, index) => (
-            <div key={index} className="bg-primary/20 rounded-lg p-3 backdrop-blur-sm">
-              <div className="text-5xl md:text-6xl font-mono font-bold text-primary-foreground text-shadow-lg">{value}</div>
-              <div className="text-sm uppercase tracking-widest text-primary-foreground/70">{label}</div>
+            <div key={index} className="bg-primary/20 rounded-lg p-2 backdrop-blur-sm">
+              <div className="text-4xl md:text-5xl font-mono font-bold text-primary-foreground text-shadow-lg">{value}</div>
+              <div className="text-xs uppercase tracking-widest text-primary-foreground/70">{label}</div>
             </div>
           ))}
         </div>
