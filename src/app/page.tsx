@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -11,7 +10,6 @@ import { ReleaseSection } from "@/components/release-section";
 import { TracksSection } from "@/components/tracks-section";
 import { ArtistsSection } from "@/components/artists-section";
 import { BmoTimer } from "@/components/bmo-timer";
-import StretchingJake from "@/components/icons/stretching-jake";
 
 
 // Function to shuffle an array
@@ -31,7 +29,6 @@ export default function Home() {
   
   const [activeTrack, setActiveTrack] = useState<Track | null>(null);
   const [activeArtist, setActiveArtist] = useState<Artist | null>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const mainContainerRef = useRef<HTMLElement>(null);
   const releaseRef = useRef<HTMLDivElement>(null);
@@ -59,27 +56,6 @@ export default function Home() {
     { id: "tracks", ref: tracksRef },
     { id: "artists", ref: artistsRef },
   ];
-
-  useEffect(() => {
-    const main = mainContainerRef.current;
-    if (!main) return;
-
-    const handleScroll = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = main;
-      const totalScrollableWidth = scrollWidth - clientWidth;
-      const currentProgress = (scrollLeft / totalScrollableWidth) * 100;
-      setScrollProgress(isNaN(currentProgress) ? 0 : currentProgress);
-    };
-
-    main.addEventListener('scroll', handleScroll, { passive: true });
-    
-    // Initial call
-    handleScroll();
-
-    return () => {
-      main.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -144,8 +120,6 @@ export default function Home() {
           />
         )}
       </div>
-      
-      <StretchingJake progress={scrollProgress} />
       
       {activeSection !== "release" && (
         <BmoTimer releaseDate={RELEASE_DATE} variant="header" />
