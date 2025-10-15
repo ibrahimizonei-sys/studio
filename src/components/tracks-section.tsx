@@ -1,21 +1,23 @@
 "use client";
 
 import React, { useRef, useEffect } from 'react';
-import { tracks } from '@/app/lib/data';
 import type { Track } from '@/app/lib/types';
 import { TrackCard } from '@/components/track-card';
 import { cn } from '@/lib/utils';
 import { MoveRight, Music4 } from 'lucide-react';
 
 interface TracksSectionProps extends React.HTMLAttributes<HTMLElement> {
+  tracks: Track[];
   onTrackInView: (track: Track | null) => void;
 }
 
 export const TracksSection = React.forwardRef<HTMLElement, TracksSectionProps>(
-  ({ className, onTrackInView, ...props }, ref) => {
+  ({ tracks, className, onTrackInView, ...props }, ref) => {
     const trackRefs = useRef<(HTMLDivElement | null)[]>([]);
 
     useEffect(() => {
+      if (tracks.length === 0) return;
+
       const observer = new IntersectionObserver(
         (entries) => {
           const intersectingEntry = entries.find(entry => entry.isIntersecting);
@@ -40,7 +42,7 @@ export const TracksSection = React.forwardRef<HTMLElement, TracksSectionProps>(
           if (trackRef) observer.unobserve(trackRef);
         });
       };
-    }, [onTrackInView]);
+    }, [tracks, onTrackInView]);
 
     return (
       <section ref={ref} className={cn("flex flex-col justify-center", className)} {...props}>

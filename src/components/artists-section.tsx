@@ -1,16 +1,17 @@
-
 "use client";
 
 import React from 'react';
-import { artists } from '@/app/lib/data';
+import type { Artist } from '@/app/lib/types';
 import { ArtistCard } from '@/components/artist-card';
 import { cn } from '@/lib/utils';
 import { MoveRight } from 'lucide-react';
 
-interface ArtistsSectionProps extends React.HTMLAttributes<HTMLElement> {}
+interface ArtistsSectionProps extends React.HTMLAttributes<HTMLElement> {
+    artists: Artist[];
+}
 
 export const ArtistsSection = React.forwardRef<HTMLElement, ArtistsSectionProps>(
-  ({ className, ...props }, ref) => {
+  ({ artists, className, ...props }, ref) => {
     return (
       <section ref={ref} className={cn("flex flex-col justify-center", className)} {...props}>
         <div className="w-full max-w-7xl mx-auto px-4 md:px-8">

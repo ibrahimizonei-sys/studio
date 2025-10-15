@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -39,13 +38,17 @@ const BmoFace = () => (
 );
 
 const formatReleaseDate = (dateString: string) => {
-  const [date, setDate] = useState("Loading...");
+  const [date, setDate] = useState({datePart: "Loading...", timePart: ""});
   
   useEffect(() => {
     const d = new Date(dateString);
     if (!isNaN(d.getTime())) {
-      const options: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
-      setDate(d.toLocaleDateString('en-US', options).replace(',', ''));
+      const dateOptions: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+      const timeOptions: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hour12: false };
+      setDate({
+          datePart: d.toLocaleDateString('en-US', dateOptions).replace(',', ''),
+          timePart: d.toLocaleTimeString('en-US', timeOptions)
+      });
     }
   }, [dateString]);
   
@@ -56,17 +59,14 @@ export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
   useEffect(() => {
-    // Set initial time left on mount (client-side only)
     setTimeLeft(calculateTimeLeft(releaseDate));
-
     const timer = setInterval(() => {
       setTimeLeft(calculateTimeLeft(releaseDate));
     }, 1000);
-
     return () => clearInterval(timer);
   }, [releaseDate]);
   
-  const formattedReleaseDate = formatReleaseDate(releaseDate);
+  const { datePart, timePart } = formatReleaseDate(releaseDate);
 
   const pad = (num: number) => num.toString().padStart(2, '0');
   
@@ -84,8 +84,9 @@ export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
         <div className="absolute inset-2 bg-accent rounded-2xl" />
         
         <div className="relative z-10 text-center">
-            <h2 className="font-headline text-3xl md:text-4xl text-primary-foreground text-shadow-md">Release Date</h2>
-            <p className="font-body text-xl md:text-2xl font-bold text-primary-foreground/80 mt-1">{formattedReleaseDate}</p>
+            <h2 className="font-mono text-xl md:text-2xl text-primary-foreground/80 tracking-widest">RELEASE DATE</h2>
+            <p className="font-body text-2xl md:text-3xl font-bold text-primary-foreground mt-1">{datePart}</p>
+            <p className="font-mono text-lg md:text-xl font-bold text-primary-foreground/80">{timePart} GMT+3</p>
         </div>
 
         <div className="relative z-10 flex-grow flex items-center justify-center">
@@ -117,11 +118,11 @@ export function BmoTimer({ releaseDate, variant }: BmoTimerProps) {
   // Header variant
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center p-2">
-      <div className="flex items-center gap-4 bg-card/80 backdrop-blur-md rounded-full px-4 py-2 shadow-lg border border-foreground/10">
-        <p className="font-headline text-sm text-muted-foreground">Countdown:</p>
+      <div className="flex items-center gap-4 bg-card/80 backdrop-blur-md rounded-full px-4 py-2 shadow-lg border border-foreground/10" style={{backgroundColor: 'hsl(var(--accent) / 0.8)'}}>
+        <p className="font-headline text-sm text-accent-foreground/80">Countdown:</p>
         {timeLeft && (
-            <p className="font-mono text-lg font-semibold text-foreground">
-                {pad(timeLeft.hours)}:{pad(timeLeft.minutes)}:{pad(timeLeft.seconds)}
+            <p className="font-mono text-lg font-semibold text-accent-foreground">
+                {pad(timeLeft.days)}:{pad(timeLeft.hours)}:{pad(timeLeft.minutes)}:{pad(timeLeft.seconds)}
             </p>
         )}
       </div>

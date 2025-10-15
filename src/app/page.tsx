@@ -4,22 +4,51 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import type { Track, Artist } from "@/app/lib/types";
 import { RELEASE_DATE } from "@/app/lib/data";
 import Image from "next/image";
-import { tracks, artists } from "@/app/lib/data";
+import { tracks as initialTracks, artists as initialArtists } from "@/app/lib/data";
 
 import { ReleaseSection } from "@/components/release-section";
 import { TracksSection } from "@/components/tracks-section";
 import { ArtistsSection } from "@/components/artists-section";
 import { BmoTimer } from "@/components/bmo-timer";
 
+// Function to shuffle an array
+const shuffleArray = <T,>(array: T[]): T[] => {
+  if (!Array.isArray(array)) {
+    console.error("shuffleArray expects an array, but received:", array);
+    return [];
+  }
+  return [...array].sort(() => Math.random() - 0.5);
+};
+
+
 export default function Home() {
   const [activeSection, setActiveSection] = useState("release");
-  const [activeTrack, setActiveTrack] = useState<Track | null>(tracks[0] || null);
-  const [activeArtist, setActiveArtist] = useState<Artist | null>(artists[0] || null);
+  const [shuffledTracks, setShuffledTracks] = useState<Track[]>([]);
+  const [shuffledArtists, setShuffledArtists] = useState<Artist[]>([]);
+  
+  const [activeTrack, setActiveTrack] = useState<Track | null>(null);
+  const [activeArtist, setActiveArtist] = useState<Artist | null>(null);
 
   const mainContainerRef = useRef<HTMLElement>(null);
   const releaseRef = useRef<HTMLDivElement>(null);
   const tracksRef = useRef<HTMLDivElement>(null);
   const artistsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Shuffle tracks and artists on initial client-side render
+    const sTracks = shuffleArray(initialTracks);
+    const sArtists = shuffleArray(initialArtists);
+    setShuffledTracks(sTracks);
+    setShuffledArtists(sArtists);
+
+    // Set initial active track and artist
+    if (sTracks.length > 0) {
+      setActiveTrack(sTracks[0]);
+    }
+    if (sArtists.length > 0) {
+      setActiveArtist(sArtists[0]);
+    }
+  }, []);
 
   const sectionRefs = [
     { id: "release", ref: releaseRef },
@@ -65,10 +94,11 @@ export default function Home() {
       case 'tracks':
         return activeTrack?.artwork;
       case 'artists':
-        return activeArtist?.photo;
+        // For artist section, we can use a generic theme image or a specific artist image
+        return activeArtist?.photo ?? initialTracks[0]?.artwork;
       case 'release':
       default:
-        return tracks[0]?.artwork;
+        return initialTracks[0]?.artwork;
     }
   }, [activeSection, activeTrack, activeArtist]);
   
@@ -96,8 +126,8 @@ export default function Home() {
 
       <main ref={mainContainerRef}>
         <ReleaseSection ref={releaseRef} id="release" />
-        <TracksSection ref={tracksRef} id="tracks" onTrackInView={handleTrackInView} />
-        <ArtistsSection ref={artistsRef} id="artists" />
+        <TracksSection ref={tracksRef} id="tracks" tracks={shuffledTracks} onTrackInView={handleTrackInView} />
+        <ArtistsSection ref={artistsRef} id="artists" artists={shuffledArtists} />
       </main>
     </>
   );

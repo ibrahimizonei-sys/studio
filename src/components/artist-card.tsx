@@ -21,8 +21,8 @@ export function ArtistCard({ artist, index }: ArtistCardProps) {
     <div
       ref={ref}
       className={cn(
-        'w-64 flex-shrink-0 animate-card-in opacity-0',
-        inView ? 'animate-card-in' : 'opacity-0'
+        'w-64 flex-shrink-0 opacity-0',
+        inView ? 'animate-card-in' : ''
       )}
       style={{ animationDelay: `${index * 100}ms` }}
     >
