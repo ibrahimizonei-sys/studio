@@ -90,7 +90,7 @@ export default function Home() {
         className="fixed inset-0 -z-20 transition-colors duration-1000"
         style={{ backgroundColor: activeTrackColor }}
       />
-      <div className="fixed inset-0 -z-10 opacity-30 mix-blend-multiply">
+      <div className="fixed inset-0 -z-10 opacity-50 mix-blend-overlay">
         <StretchingJake progress={scrollProgress} />
       </div>
 
