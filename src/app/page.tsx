@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -5,11 +6,13 @@ import type { Track, Artist } from "@/app/lib/types";
 import { RELEASE_DATE } from "@/app/lib/data";
 import Image from "next/image";
 import { tracks as initialTracks, artists as initialArtists } from "@/app/lib/data";
+import { Music, Music2 } from "lucide-react";
 
 import { ReleaseSection } from "@/components/release-section";
 import { TracksSection } from "@/components/tracks-section";
 import { ArtistsSection } from "@/components/artists-section";
 import { BmoTimer } from "@/components/bmo-timer";
+import { Button } from "@/components/ui/button";
 
 
 // Function to shuffle an array
@@ -37,6 +40,10 @@ export default function Home() {
 
   const autoScrollIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const interactionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isMuted, setIsMuted] = useState(true);
+  const [hasInteracted, setHasInteracted] = useState(false);
   
   useEffect(() => {
     // Shuffle tracks and artists on initial client-side render
@@ -93,6 +100,10 @@ export default function Home() {
   
   const handleUserInteraction = () => {
     stopAutoScroll();
+    if (!hasInteracted) {
+      setHasInteracted(true);
+      setIsMuted(false);
+    }
     interactionTimeoutRef.current = setTimeout(startAutoScroll, 10000); // Restart after 10s of inactivity
   };
 
@@ -103,9 +114,8 @@ export default function Home() {
     // Start initial scroll timer
     interactionTimeoutRef.current = setTimeout(startAutoScroll, 5000);
 
-    window.addEventListener('wheel', handleUserInteraction);
-    window.addEventListener('touchstart', handleUserInteraction);
-    window.addEventListener('keydown', handleUserInteraction);
+    const interactionEvents = ['wheel', 'touchstart', 'keydown', 'click'];
+    interactionEvents.forEach(event => window.addEventListener(event, handleUserInteraction));
     
     // Intersection Observer for section background
     const observer = new IntersectionObserver(
@@ -113,6 +123,10 @@ export default function Home() {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             setActiveSection(entry.target.id);
+            // Also update the active artist when scrolling into the artists section
+            if (entry.target.id === 'artists' && shuffledArtists.length > 0) {
+              setActiveArtist(shuffledArtists[0]);
+            }
           }
         });
       },
@@ -127,16 +141,26 @@ export default function Home() {
 
     return () => {
       stopAutoScroll();
-      window.removeEventListener('wheel', handleUserInteraction);
-      window.removeEventListener('touchstart', handleUserInteraction);
-      window.removeEventListener('keydown', handleUserInteraction);
+      interactionEvents.forEach(event => window.removeEventListener(event, handleUserInteraction));
       sectionRefs.forEach(({ ref }) => {
         if (ref.current) {
           observer.unobserve(ref.current);
         }
       });
     };
-  }, []);
+  }, [shuffledArtists]);
+
+  // Handle audio playback
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    
+    if (!isMuted) {
+      audio.play().catch(error => console.error("Audio play failed:", error));
+    } else {
+      audio.pause();
+    }
+  }, [isMuted, hasInteracted]);
 
   const handleTrackInView = (track: Track | null) => {
     if (track) {
@@ -149,15 +173,39 @@ export default function Home() {
       case 'tracks':
         return activeTrack?.artwork;
       case 'artists':
+        // Use the first artist's photo for the artist section background
         return activeArtist?.photo ?? initialTracks[0]?.artwork;
       case 'release':
       default:
+        // Default to the first track's artwork for the release section
         return initialTracks[0]?.artwork;
     }
   }, [activeSection, activeTrack, activeArtist, initialTracks]);
   
+  const toggleMute = () => {
+    setIsMuted(prev => !prev);
+    if (!hasInteracted) {
+      setHasInteracted(true);
+    }
+  };
+
   return (
     <>
+      <audio ref={audioRef} loop muted={isMuted}>
+        {/* IMPORTANT: Replace this with your actual audio file URL */}
+        <source src="YOUR_AUDIO_FILE_URL.webm" type="audio/webm" />
+        Your browser does not support the audio element.
+      </audio>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={toggleMute}
+        className="fixed bottom-4 right-4 z-50 bg-black/30 backdrop-blur-md"
+      >
+        {isMuted ? <Music2 /> : <Music />}
+      </Button>
+
        <div className="fixed inset-0 -z-20 transition-all duration-1000">
         {backgroundSource && (
           <Image
@@ -185,4 +233,5 @@ export default function Home() {
       </main>
     </>
   );
-}
+
+    
