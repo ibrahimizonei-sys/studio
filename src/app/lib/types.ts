@@ -7,10 +7,9 @@ export interface Track {
   dataAiHint: string;
   dominantColor: string;
   metadata: {
-    producer: string;
-    writer: string;
-    mixing_engineer: string;
-    lyrics: string;
+    album: string;
+    duration: string;
+    publisher: string;
   };
 }
 
@@ -19,4 +18,5 @@ export interface Artist {
   name: string;
   photo: string;
   dataAiHint: string;
+  bio: string;
 }

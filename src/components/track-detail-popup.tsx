@@ -52,18 +52,12 @@ export function TrackDetailPopup({ track, onOpenChange }: TrackDetailPopupProps)
           <div className="mb-8">
             <h4 className="text-lg font-semibold mb-3 text-foreground/80">Credits</h4>
             <div className="flex flex-wrap gap-3">
-              <MetadataChip label="Producer" value={track.metadata.producer} />
-              <MetadataChip label="Writer" value={track.metadata.writer} />
-              <MetadataChip label="Mixing" value={track.metadata.mixing_engineer} />
+              <MetadataChip label="Album" value={track.metadata.album} />
+              <MetadataChip label="Publisher" value={track.metadata.publisher} />
+              <MetadataChip label="Duration" value={track.metadata.duration} />
             </div>
           </div>
           
-          <div>
-            <h4 className="text-lg font-semibold mb-3 text-foreground/80">Lyrics</h4>
-            <p className="text-foreground/90 whitespace-pre-wrap font-serif italic text-lg leading-relaxed">
-              &ldquo;{track.metadata.lyrics}&rdquo;
-            </p>
-          </div>
         </div>
       </DialogContent>
     </Dialog>
